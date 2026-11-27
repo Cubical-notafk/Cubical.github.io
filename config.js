@@ -60,15 +60,15 @@ export const CONFIG = {
 
   projectVariants: {
     column: { frame: { cx: 0.72, cy: 0.45, h: 1.05 }, split: 0.48 },
-    band: { frame: { cx: 0.55, cy: 0.3, h: 0.85 }, split: 0 },
+    band: { frame: { cx: 0.42, cy: 0.32, h: 0.8 }, split: 0 },
     card: { frame: { cx: 0.36, cy: 0.5, h: 1.1 }, split: 0 },
-    showcase: { frame: { cx: 0.5, cy: 0.5, h: 1.2 }, split: 0 },
-    gallery: { frame: { cx: 0.5, cy: 0.5, h: 1.25 }, split: 0 },
+    showcase: { frame: { cx: 0.33, cy: 0.3, h: 0.75 }, split: 0 },
+    gallery: { frame: { cx: 0.36, cy: 0.58, h: 1.05 }, split: 0 },
   },
 
   tree: [
     { id: "about", label: "About", icon: "about", theme: "about", space: { center: [-170, 0, 30], heading: 90, ring: 85, spread: 50, jitter: { radius: 0.18, height: 18, angle: 6, face: 8 } }, children: ["contact", "location", "resume"] },
-    { id: "work", label: "Work", icon: "work", theme: "work", space: { center: [170, 0, 30], heading: -90, ring: 95, spread: 31, jitter: { radius: 0.3, height: 30, angle: 7, face: 12 } }, children: ["desktop-driller", "gauntlet", "occulon", "satisfaction", "super-random", "rgb-zombie"] },
+    { id: "work", label: "Work", icon: "work", theme: "work", space: { center: [170, 0, 30], heading: -90, ring: 95, spread: 31, jitter: { radius: 0.3, height: 30, angle: 7, face: 12 } }, children: ["desktop-driller", "rgb-zombie", "occulon", "gauntlet", "super-random", "satisfaction"] },
     { id: "blog", label: "Blog", icon: "blog", theme: "blog", space: { center: [0, 170, 30], heading: 0, tilt: 90, ring: 85, spread: 40, jitter: { radius: 0.15, height: 12, angle: 0, face: 6 } }, children: ["debuglog"] },
   ],
 
@@ -111,7 +111,14 @@ export const CONFIG = {
       title: "Desktop Driller", kicker: "WIP indie feature title", tags: ["Godot 4", "C#", "Pixel art", "Multi-window"],
       summary: "A pixel-art drilling simulation that blends corner-desktop idle, auto-battler, incremental and roguelike design.",
       points: ["A multi-window game you can fold away on your desktop and keep playing alongside other apps, with pin-to-top layering support."],
-      media: 4,
+      icon: "media/desktop-driller/icon.png",
+      mediaLayout: { pattern: "2,1", maxh: 300 },
+      media: [
+        { src: "media/desktop-driller/01.png", alt: "Main play view: the drill tower over a pixel-art desert, with the first depth layer, Top Soil, below.", w: 638, h: 416, pixel: true },
+        { src: "media/desktop-driller/03.png", alt: "Full window: drill tower, energy bar, upgrade stats and the drill shaft view side by side.", w: 632, h: 867, pixel: true },
+        { src: "media/desktop-driller/04.png", alt: "3D model of the drill tower headframe, chute and drill built in Blender.", w: 760, h: 892 },
+        { type: "video", src: "media/desktop-driller/02.mp4", poster: "media/desktop-driller/02-poster.jpg", alt: "Gameplay video: the game running as a widget in the corner of a desktop while the drill descends.", w: 1280, h: 720, duration: 61 },
+      ],
     },
     "gauntlet": {
       file: "Gauntlet.proj", type: "proj", layout: "project", variant: "column", palette: "blueNight", archetype: "burst", seed: 1202,
@@ -122,7 +129,15 @@ export const CONFIG = {
         "Four-element combat system: projectiles colliding with elemental walls transform on the exact impact frame into combo effects like firenado, blizzard and sandstorm.",
         "Data-driven content pipeline, so designers add new spells, animations and VFX in the editor with no code changes.",
       ],
-      media: 4,
+      icon: "media/gauntlet/icon.png",
+      mediaLayout: { pattern: "1,2", maxh: 250 },
+      media: [
+        { type: "video", src: "media/gauntlet/01.mp4", poster: "media/gauntlet/01-poster.jpg", alt: "Gameplay video: webcam calibration, then casting elemental spells by tracing glyphs.", w: 1280, h: 720, duration: 32 },
+        { src: "media/gauntlet/03.png", alt: "Pixel-art hand sprite charging a fire spell.", w: 128, h: 128 },
+        { src: "media/gauntlet/04.png", alt: "Pixel-art hand sprite charging a water spell.", w: 128, h: 128 },
+        { src: "media/gauntlet/05.png", alt: "Pixel-art hand sprite charging an air spell.", w: 128, h: 128 },
+        { src: "media/gauntlet/06.png", alt: "Pixel-art hand sprite charging a rock spell.", w: 128, h: 128 },
+      ],
     },
     "occulon": {
       file: "Occulon.proj", type: "proj", layout: "project", variant: "card", palette: "blueIce", archetype: "tunnel", seed: 1203,
@@ -130,7 +145,14 @@ export const CONFIG = {
       title: "Occulon", kicker: "Narrative puzzle prototype", tags: ["Frutiger Aero", "Horror", "Ciphers"],
       summary: "A Frutiger Aero horror game about a company that makes its employees search through online user behavior and unravel users' secrets.",
       points: ["Four short narrative stories, each hiding secrets behind anagram, Atbash, Caesar, Morse code and spectrogram ciphers."],
-      media: 4,
+      mediaLayout: { pattern: "1,2", maxh: 230 },
+      media: [
+        { src: "media/occulon/01.png", alt: "Occulon logo: a glossy eye icon above the title.", w: 746, h: 637 },
+        { type: "video", src: "media/occulon/02.mp4", poster: "media/occulon/02-poster.jpg", alt: "Onboarding video: the Occulon welcome, role assignment and task briefing screens.", w: 852, h: 480, duration: 126 },
+        { src: "media/occulon/03.jpg", alt: "A glowing all-in-one computer on a desk in a dark room.", w: 1920, h: 1186 },
+        { src: "media/occulon/04.jpg", alt: "Frutiger Aero desktop with system diagnostics, a sound player and the Occulon app open.", w: 1920, h: 1200 },
+        { src: "media/occulon/05.jpg", alt: "In-game web browser showing a mini games site.", w: 1920, h: 1200 },
+      ],
     },
     "satisfaction": {
       file: "Satisfaction.proj", type: "proj", layout: "project", variant: "gallery", palette: "blueSky", archetype: "sweep", seed: 1205,
@@ -141,7 +163,15 @@ export const CONFIG = {
         "Each mover and machine embodies a different principle of animation that directly affects gameplay.",
         "Custom Build and Play modes for designing and running solutions to automation puzzles.",
       ],
-      media: 4,
+      mediaLayout: { pattern: "2", maxh: 240 },
+      media: [
+        { src: "media/satisfaction/01.png", alt: "Cover image: a translucent blue isometric machine.", w: 450, h: 440 },
+        { type: "video", src: "media/satisfaction/02.mp4", poster: "media/satisfaction/02-poster.jpg", alt: "Gameplay video: building and running an automation line in the isometric room.", w: 1280, h: 720, duration: 64 },
+        { src: "media/satisfaction/03.jpg", alt: "Isometric factory room with machines on the blue floor.", w: 1920, h: 1200 },
+        { src: "media/satisfaction/04.png", alt: "In-game poster: how long each paint color takes to fade.", w: 256, h: 400 },
+        { src: "media/satisfaction/05.png", alt: "In-game poster: timing for large, medium and small pieces.", w: 256, h: 400 },
+        { src: "media/satisfaction/06.png", alt: "Paint roller icon from the color tab.", w: 100, h: 100 },
+      ],
     },
     "super-random": {
       file: "Super_Random.mod", type: "mod", layout: "project", variant: "band", palette: "work", archetype: "burst", seed: 1206,
@@ -152,7 +182,13 @@ export const CONFIG = {
         "Players build custom character pools and give each entry weighted odds to shape their respawn rotation.",
         "Bonus Training Room feature for hot-swapping characters on the fly.",
       ],
-      media: 4,
+      mediaLayout: { pattern: "1", maxh: 230 },
+      media: [
+        { src: "media/super-random/01.png", alt: "Super Random logo: a glowing yellow lightning-bolt mark.", w: 256, h: 256 },
+        { type: "video", src: "media/super-random/02.mp4", poster: "media/super-random/02-poster.jpg", alt: "Full mod video: the character pool, stock rotation and online matches.", w: 1280, h: 720, duration: 326 },
+        { src: "media/super-random/03.jpg", alt: "Lobby screen with the Super Random mode and its character pool.", w: 1920, h: 587 },
+        { src: "media/super-random/04.jpg", alt: "Character Selected screen mapping each stock to a different character.", w: 1920, h: 1200 },
+      ],
     },
     "rgb-zombie": {
       file: "RGB_Zombie.proj", type: "proj", layout: "project", variant: "column", palette: "blueSky", archetype: "shatter", seed: 1204,
@@ -160,7 +196,15 @@ export const CONFIG = {
       title: "RGB Zombie", kicker: "Project", tags: ["Godot", "Low poly", "Dismemberment"],
       summary: "Low-poly zombie action inspired by Left 4 Dead 2, built around a dismemberment system.",
       points: [],
-      media: 4,
+      mediaLayout: { pattern: "2", maxh: 260 },
+      media: [
+        { src: "media/rgb-zombie/01.jpg", alt: "Editor view of the city level: a construction site among low-poly skyscrapers.", w: 1453, h: 890 },
+        { type: "video", src: "media/rgb-zombie/02.mp4", poster: "media/rgb-zombie/02-poster.jpg", alt: "Gameplay video: first-person movement and shooting through the city.", w: 1280, h: 720, duration: 78 },
+        { type: "video", src: "media/rgb-zombie/06.mp4", poster: "media/rgb-zombie/06-poster.jpg", alt: "Synesthetic, Bullet by Bullet: a blue wireframe sequence with the Ocular Sensors HUD.", w: 1280, h: 720, duration: 24 },
+        { src: "media/rgb-zombie/03.jpg", alt: "Debug view of enemies and their hit directions, drawn as arrows.", w: 1920, h: 1049 },
+        { src: "media/rgb-zombie/04.png", alt: "Color-coded test arena with RGB lighting and a crate.", w: 1794, h: 997 },
+        { src: "media/rgb-zombie/05.png", alt: "Close-up debug view of a dismemberment hit.", w: 851, h: 803 },
+      ],
     },
     "debuglog": {
       file: "DebugLog.exe", type: "exe", layout: "devlog", palette: "blog", archetype: "tunnel", seed: 2101,
@@ -271,7 +315,7 @@ export const CONFIG = {
     },
   },
 
-  ui: { refW: 1440, refH: 900, min: 0.8, max: 2 },
+  ui: { refW: 1600, refH: 900, min: 0.4, max: 3 },
 
   rules: {
     home: { v: ["3.6%", "60.7%", "96.8%"], h: ["23vh"], reg: true },

@@ -44,17 +44,22 @@
     <symbol id="i-corner" viewBox="0 0 24 24"><path d="M5 3.5 17.5 16V8.5h3v13h-13v-3h7.5L2.5 6z" fill="currentColor"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15.5 3 6.5 12l9 9h4l-9-9 9-9z" fill="currentColor"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M8.5 3l9 9-9 9h-4l9-9-9-9z" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 3.5v17L20.5 12z" fill="currentColor"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 3 3 5l7 7-7 7 2 2 7-7 7 7 2-2-7-7 7-7-2-2-7 7z" fill="currentColor"/></symbol>
     <symbol id="i-cross" viewBox="0 0 24 24"><path d="M12 2v8M12 14v8M2 12h8M14 12h8" stroke="currentColor" stroke-width="1.2"/><rect x="10.5" y="10.5" width="3" height="3" fill="none" stroke="currentColor" stroke-width="1"/></symbol>
   </defs>
 </svg>
 
 <div id="bg" aria-hidden="true">
-  <div class="field"></div>
-  <div class="notch"><svg class="notch-arrow"><use href="#i-chev2"/></svg></div>
+  <div class="bg-stage">
+    <div class="field"></div>
+    <div class="notch"><svg class="notch-arrow"><use href="#i-chev2"/></svg></div>
+  </div>
 </div>
 
 <canvas id="gl" aria-hidden="true"></canvas>
 
+<div id="stage">
 <div id="rules" aria-hidden="true"></div>
 
 <header id="mast" class="mast">
@@ -67,6 +72,7 @@
 </div>
 
 <section id="station" class="station" hidden></section>
+</div>
 
 <button id="snd-btn" type="button" aria-pressed="true" aria-label="Sound"><i></i><i></i><i></i><i></i>Snd <b>On</b></button>
 <button id="tune-btn" type="button" aria-expanded="false" aria-controls="tune">Tune</button>

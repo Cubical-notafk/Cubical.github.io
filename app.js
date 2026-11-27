@@ -86,6 +86,7 @@ const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 900);
 let vw = innerWidth;
 let vh = innerHeight;
+const SG = { x: 0, y: 0, w: innerWidth, h: innerHeight };
 const graphics = new Map();
 const IDQ = new THREE.Quaternion();
 
@@ -225,8 +226,8 @@ const V3 = (a) => new THREE.Vector3(...a);
 const UP = new THREE.Vector3(0, 1, 0);
 
 function frustumFor(rect, H, d) {
-  const s = (rect.h * vh) / H;
-  const fcx = rect.cx * vw, fcy = rect.cy * vh;
+  const s = (rect.h * SG.h) / H;
+  const fcx = SG.x + rect.cx * SG.w, fcy = SG.y + rect.cy * SG.h;
   return { l: (-fcx / s) / d, r: ((vw - fcx) / s) / d, t: (fcy / s) / d, b: ((fcy - vh) / s) / d };
 }
 
@@ -238,9 +239,9 @@ function lookViewLocal(eye, target, up, fov, rect, near = 0.05) {
   const m = new THREE.Matrix4().lookAt(V3(eye), V3(target), V3(up));
   const q = new THREE.Quaternion().setFromRotationMatrix(m);
   const t = Math.tan((fov * DEG) / 2);
-  const r0 = t * (vw / vh);
-  const xn = 2 * rect.cx - 1, yn = 1 - 2 * rect.cy;
-  return { pos: V3(eye), quat: q, near, l: -r0 * (1 + xn), r: r0 * (1 - xn), t: t * (1 - yn), b: -t * (1 + yn) };
+  const p = SG.h / (2 * t);
+  const fcx = SG.x + rect.cx * SG.w, fcy = SG.y + rect.cy * SG.h;
+  return { pos: V3(eye), quat: q, near, l: -fcx / p, r: (vw - fcx) / p, t: fcy / p, b: (fcy - vh) / p };
 }
 
 function toWorld(v, root) {
@@ -257,7 +258,7 @@ function lookAtQuat(from, to) {
 }
 
 function wideView(pos, quat, fov = 62) {
-  const t = Math.tan((fov * DEG) / 2);
+  const t = Math.tan((fov * DEG) / 2) * (vh / SG.h);
   const r = t * (vw / vh);
   return { pos: pos.clone(), quat: quat.clone(), near: 0.05, l: -r, r, t, b: -t };
 }
@@ -571,7 +572,7 @@ class Earth {
   fullFrame() {
     const v = this.finalView();
     const fill = mobileQ.matches ? 0.7 : 0.86;
-    const D = this.paperH / (fill * (v.t - v.b));
+    const D = this.paperH / (fill * (v.t - v.b) * (SG.h / vh));
     const cx = ((v.l + v.r) / 2) * D;
     const cy = ((v.t + v.b) / 2) * D - (mobileQ.matches ? 0 : 0.015 * D);
     const posW = new THREE.Vector3(cx, cy, -D).applyQuaternion(v.quat).add(v.pos);
@@ -1023,7 +1024,10 @@ function updateCSS(dt) {
   s.setProperty("--glow", rgbHex(css.glow));
   s.setProperty("--text", rgbHex(css.text));
   s.setProperty("--on-field", lum(css.field) > 0.42 ? "#0C1222" : "#FFFFFF");
-  if (!mobileQ.matches) s.setProperty("--field-x", css.fieldX.toFixed(2) + "%");
+  if (!mobileQ.matches) {
+    s.setProperty("--field-x", css.fieldX.toFixed(2) + "%");
+    s.setProperty("--field-l", `calc(${css.fieldX.toFixed(2)}% - ${(SG.x * Math.max(0, 1 - css.fieldX / 3)).toFixed(1)}px)`);
+  }
   else s.removeProperty("--field-x");
   s.setProperty("--notch-o", css.notch.toFixed(3));
   s.setProperty("--arm", CONFIG.fx.armMs + "ms");
@@ -1178,7 +1182,7 @@ function rulesIn(id, instant = false) {
     el.hidden = false;
     if (axis === "x") { el.style.left = pos; el.style.top = ""; } else { el.style.top = pos; el.style.left = ""; }
     const px = axis === "x" ? el.offsetLeft : el.offsetTop;
-    const span = axis === "x" ? vw : vh;
+    const span = axis === "x" ? SG.w : SG.h;
     const T = axis === "x" ? "translateX" : "translateY";
     el.dataset.px = px;
     if (anim === "cross") {
@@ -1432,6 +1436,7 @@ async function go(toId, opts = {}) {
   if (nav.busy) return;
   const fromId = nav.mode === "station" ? nav.station : null;
   if (toId === fromId) return;
+  if (lightboxOpen()) closeLightbox();
   nav.busy = true;
   document.body.classList.add("busy");
   releaseHover();
@@ -1538,13 +1543,32 @@ function stationVars(id) {
 
 function head(st, i0 = 0, titleTag = true) {
   const ft = CONFIG.fileTypes[st.type] || { icon: "i-proj" };
-  return `<div class="st-kicker reveal" style="--i:${i0}"><svg aria-hidden="true"><use href="#i-corner"/></svg>${esc(st.kicker || "")}</div>
+  const text = `<div class="st-kicker reveal" style="--i:${i0}"><svg aria-hidden="true"><use href="#i-corner"/></svg>${esc(st.kicker || "")}</div>
     ${titleTag ? `<h2 class="st-title reveal" style="--i:${i0 + 1}"></h2>` : ""}
-    <div class="st-file reveal" style="--i:${i0 + 2}"><svg aria-hidden="true"><use href="#${ft.icon}"/></svg>${esc(INDEX[st.id] ? INDEX[st.id].code + "  " : "")}${esc(st.file)}</div>`;
+    <div class="st-file reveal" style="--i:${i0 + 2}">${st.icon ? `<img class="proj-icon" src="${esc(st.icon)}" alt="">` : `<svg aria-hidden="true"><use href="#${ft.icon}"/></svg>`}${esc(INDEX[st.id] ? INDEX[st.id].code + "  " : "")}${esc(st.file)}</div>`;
+  if (!st.icon || !titleTag) return text;
+  return `<div class="st-headrow"><div class="st-headtext">${text}</div><div class="proj-badge reveal" style="--i:${i0 + 1}"><img src="${esc(st.icon)}" alt="${esc(st.title)} icon"></div></div>`;
+}
+
+const fmtDur = (s) => `${Math.floor(s / 60)}:${pad2(Math.round(s % 60))}`;
+
+function mediaLook(m) {
+  const small = Math.max(m.w || 0, m.h || 0) <= 420;
+  const ar = m.w && m.h ? m.w / m.h : 16 / 9;
+  return { fit: m.fit || (small || ar < 1.25 || ar > 2.4 ? "contain" : "cover"), pixel: m.pixel ?? small };
+}
+
+function slotHTML(st, m, i) {
+  const vid = m.type === "video";
+  const look = mediaLook(m);
+  const cls = ["slot", "filled", `fit-${look.fit}`, look.pixel ? "pixel" : "", vid ? "is-video" : ""].filter(Boolean).join(" ");
+  const label = (vid ? "Play video: " : "View image: ") + (m.alt || st.title);
+  const ar = m.w && m.h ? m.w / m.h : 16 / 9;
+  return `<button type="button" class="${cls}" data-mi="${i}" data-ar="${ar.toFixed(4)}" aria-label="${esc(label)}"><img src="${esc(vid ? m.poster : m.src)}" alt="" decoding="async">${vid ? `<span class="play"><svg aria-hidden="true"><use href="#i-play"/></svg>${m.duration ? fmtDur(m.duration) : ""}</span>` : ""}</button>`;
 }
 
 function mediaHTML(st, count, start = 0) {
-  if (Array.isArray(st.media)) return st.media.slice(start, count === undefined ? undefined : start + count).map((m) => `<img class="slot" src="${esc(m.src)}" alt="${esc(m.alt || "")}">`).join("");
+  if (Array.isArray(st.media)) return st.media.slice(start, count === undefined ? undefined : start + count).map((m, k) => slotHTML(st, m, start + k)).join("");
   const n = count ?? Math.max(0, (st.media ?? 0) - start);
   return Array.from({ length: n }, (_, i) => `<div class="slot">${DEV ? `Media slot ${pad2(start + i + 1)}<br>add images in config.js` : `Media ${pad2(start + i + 1)}<br>coming soon`}</div>`).join("");
 }
@@ -1552,23 +1576,35 @@ function mediaHTML(st, count, start = 0) {
 const chipsHTML = (tags) => `<div class="chips">${(tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>`;
 const pointsHTML = (pts) => (pts && pts.length ? `<ul class="points">${pts.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>` : "");
 
+function mediaBox(st, pattern, maxh, start = 0, cls = "", i = 6, fit = false) {
+  return `<div class="media reveal ${cls}" style="--i:${i}" data-jm="pattern" data-pattern="${pattern}" data-maxh="${maxh}"${fit ? ' data-fit="1"' : ""}>${mediaHTML(st, undefined, start)}</div>`;
+}
+
 function projectHTML(st, v) {
   const sum = `<p class="st-body">${esc(st.summary || "")}</p>`;
+  const L = st.mediaLayout || {};
+  const text = `${head(st)}<div class="reveal" style="--i:3">${chipsHTML(st.tags)}</div><div class="reveal" style="--i:4">${sum}</div><div class="reveal" style="--i:5">${pointsHTML(st.points)}</div>`;
   if (v === "band") {
     return `<div class="pnl"><div>${head(st)}<div class="reveal" style="--i:3">${chipsHTML(st.tags)}</div></div>
-      <div class="reveal" style="--i:4">${sum}${pointsHTML(st.points)}</div>
-      <div class="media reveal" style="--i:5">${mediaHTML(st, 4)}</div></div>`;
+      <div class="reveal" style="--i:4">${sum}${pointsHTML(st.points)}</div>${mediaBox(st, "2", 200, 0, "m-only")}</div>
+      <div class="pnl vbar">${mediaBox(st, L.pattern || "1", L.maxh || 230, 0, "", 2, true)}</div>`;
   }
   if (v === "showcase") {
-    return `<div class="hero reveal" style="--i:2"><div class="hero-main">${mediaHTML(st, 1)}</div><div class="hero-thumbs">${mediaHTML(st, 3, 1)}</div></div>
-      <div class="pnl side">${head(st)}<div class="reveal" style="--i:3">${chipsHTML(st.tags)}</div><div class="reveal" style="--i:4">${sum}</div><div class="reveal" style="--i:5">${pointsHTML(st.points)}</div></div>`;
+    const all = Array.isArray(st.media) ? st.media : [];
+    const rest = all.map((_, k) => k).slice(1);
+    const vi = rest.find((k) => all[k].type === "video");
+    const cornerIdx = vi ?? rest[rest.length - 1];
+    const others = rest.filter((k) => k !== cornerIdx);
+    const slots = (ks) => ks.map((k) => slotHTML(st, all[k], k)).join("");
+    const order = [...others, 0, ...(cornerIdx !== undefined ? [cornerIdx] : [])].filter((k) => all[k]);
+    return `<div class="pnl side"><div class="side-scroll">${text}${mediaBox(st, "1,2", 240, 0, "m-only")}</div></div>
+      <div class="pnl hbar d-only"><div class="media strip jm reveal" style="--i:6">${slots(order)}</div></div>`;
   }
   if (v === "gallery") {
     return `<div class="pnl bar">${head(st)}<div class="reveal" style="--i:3">${chipsHTML(st.tags)}</div></div>
-      <div class="grid reveal" style="--i:4">${mediaHTML(st, 4)}</div>
-      <div class="pnl side" style="padding:24px 26px;display:grid;gap:14px;align-content:start;overflow:auto"><div class="reveal" style="--i:5">${sum}</div><div class="reveal" style="--i:6">${pointsHTML(st.points)}</div></div>`;
+      <div class="pnl side"><div class="reveal" style="--i:5">${sum}</div><div class="reveal" style="--i:6">${pointsHTML(st.points)}</div>${mediaBox(st, L.pattern || "2", L.maxh || 240, 0, "", 7, true)}</div>`;
   }
-  return `<div class="pnl">${head(st)}<div class="reveal" style="--i:3">${chipsHTML(st.tags)}</div><div class="reveal" style="--i:4">${sum}</div><div class="reveal" style="--i:5">${pointsHTML(st.points)}</div><div class="media reveal" style="--i:6">${mediaHTML(st)}</div></div>`;
+  return `<div class="pnl">${text}${mediaBox(st, L.pattern || "2", L.maxh || 260)}</div>`;
 }
 
 function renderStation(id) {
@@ -1662,6 +1698,7 @@ function renderStation(id) {
   stationEl.hidden = false;
   stationEl.classList.remove("ui-gone", "ui-out", "ui-in", "entering");
   fitTitles();
+  layoutMedia();
   void stationEl.offsetWidth;
   stationEl.classList.add("entering");
 }
@@ -1728,6 +1765,290 @@ function autoPalette(id) {
 }
 
 addEventListener("hashchange", route);
+const lb = { el: null, st: null, i: 0, from: null, closeT: 0 };
+
+function buildLightbox() {
+  const el = document.createElement("div");
+  el.id = "lightbox";
+  el.hidden = true;
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.innerHTML = `<div class="lb-back"></div>
+    <div class="lb-frame"><div class="lb-media"></div></div>
+    <button type="button" class="lb-btn lb-prev" aria-label="Previous"><svg aria-hidden="true"><use href="#i-prev"/></svg></button>
+    <button type="button" class="lb-btn lb-next" aria-label="Next"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+    <button type="button" class="lb-btn lb-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>`;
+  document.body.appendChild(el);
+  lb.el = el;
+  $(".lb-back", el).addEventListener("click", closeLightbox);
+  $(".lb-close", el).addEventListener("click", (ev) => { press(ev.currentTarget, ev); closeLightbox(); });
+  $(".lb-prev", el).addEventListener("click", (ev) => { press(ev.currentTarget, ev); showMedia(lb.i - 1); });
+  $(".lb-next", el).addEventListener("click", (ev) => { press(ev.currentTarget, ev); showMedia(lb.i + 1); });
+  addEventListener("resize", () => { if (lb.st) sizeMedia(); });
+}
+
+function frameOf(el) {
+  const cs = getComputedStyle(el);
+  const n = (k) => parseFloat(cs[k]) || 0;
+  return { x: n("paddingLeft") + n("paddingRight") + n("borderLeftWidth") + n("borderRightWidth"), y: n("paddingTop") + n("paddingBottom") + n("borderTopWidth") + n("borderBottomWidth") };
+}
+
+function sizeSlot(el, ar, ih, f) {
+  el.style.width = Math.floor((ar * ih + f.x) * 10) / 10 + "px";
+  el.style.height = Math.floor((ih + f.y) * 10) / 10 + "px";
+}
+
+function justifyRows(box, items, W, target, gap, f) {
+  const rows = [];
+  let row = [], sum = 0;
+  const fill = (r, s) => (W - r.length * f.x - (r.length - 1) * gap) / s;
+  for (const it of items) {
+    row.push(it);
+    sum += it.ar;
+    if (sum * target + row.length * f.x + (row.length - 1) * gap >= W) {
+      rows.push({ row, ih: fill(row, sum) });
+      row = [];
+      sum = 0;
+    }
+  }
+  if (row.length) rows.push({ row, ih: Math.min(target, fill(row, sum)) });
+  return { rows, H: rows.reduce((a, r) => a + r.ih + f.y, 0) + gap * Math.max(0, rows.length - 1) };
+}
+
+function fitRoom(box) {
+  const pnl = box.closest(".pnl");
+  if (!pnl) return 0;
+  let top = 0, el = box;
+  while (el && el !== pnl) { top += el.offsetTop; el = el.offsetParent; }
+  if (el !== pnl) return 0;
+  const pcs = getComputedStyle(pnl);
+  return pnl.clientHeight - (parseFloat(pcs.paddingBottom) || 0) - top - 2;
+}
+
+function layoutMediaBox(box) {
+  const els = [...box.children].filter((e) => e.classList.contains("filled"));
+  if (!els.length || !box.clientWidth) return;
+  const cs = getComputedStyle(box);
+  const gap = parseFloat(cs.columnGap) || 0;
+  const W = box.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0) - 1.5;
+  const f = frameOf(els[0]);
+  const items = els.map((el) => ({ el, ar: parseFloat(el.dataset.ar) || 16 / 9 }));
+  const mode = box.dataset.jm || "flow";
+  box.classList.add("jm");
+  if (mode === "single") {
+    const H = box.clientHeight;
+    const ih = Math.max(20, Math.min(H - f.y, (W - f.x) / items[0].ar));
+    sizeSlot(items[0].el, items[0].ar, ih, f);
+    return;
+  }
+  if (mode === "pattern") {
+    const counts = (box.dataset.pattern || "2").split(",").map((n) => Math.max(1, parseInt(n, 10) || 1));
+    const cap = (parseFloat(box.dataset.maxh) || 1e4) * uiK;
+    const rows = [];
+    let k = 0, r = 0;
+    while (k < items.length) {
+      const n = counts[Math.min(r, counts.length - 1)];
+      const row = items.slice(k, k + n);
+      const sum = row.reduce((a, it) => a + it.ar, 0);
+      rows.push({ row, ih: Math.min(cap, (W - row.length * f.x - (row.length - 1) * gap) / sum) });
+      k += n;
+      r++;
+    }
+    if (box.dataset.fit && !mobileQ.matches) {
+      const avail = fitRoom(box);
+      const rg = parseFloat(cs.rowGap) || 0;
+      const used = rows.reduce((a, q) => a + q.ih + f.y, 0);
+      const free = avail - rg * (rows.length - 1);
+      if (avail > 0 && used > free) {
+        const s = Math.max(0.05, free / used);
+        for (const q of rows) q.ih = Math.max(12, (q.ih + f.y) * s - f.y);
+      }
+    }
+    for (const q of rows) for (const it of q.row) sizeSlot(it.el, it.ar, q.ih, f);
+    placeVbar();
+    return;
+  }
+  if (mode === "row") {
+    const sum = items.reduce((a, it) => a + it.ar, 0);
+    const maxH = parseFloat(box.dataset.maxh) || 160;
+    const ih = Math.min(maxH, (W - items.length * f.x - (items.length - 1) * gap) / sum);
+    for (const it of items) sizeSlot(it.el, it.ar, ih, f);
+    return;
+  }
+  let target = (parseFloat(box.dataset.rowh) || 110) * uiK;
+  let plan = justifyRows(box, items, W, target, gap, f);
+  if (mode === "fit") {
+    const H = box.clientHeight - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+    target = H;
+    plan = justifyRows(box, items, W, target, gap, f);
+    for (let n = 0; n < 80 && plan.H > H && target > 30; n++) {
+      target *= 0.96;
+      plan = justifyRows(box, items, W, target, gap, f);
+    }
+    if (plan.H > H) {
+      const k = H / plan.H;
+      for (const r of plan.rows) r.ih = (r.ih + f.y) * k - f.y;
+    }
+  }
+  for (const r of plan.rows) for (const it of r.row) sizeSlot(it.el, it.ar, r.ih, f);
+}
+
+const mediaRO = typeof ResizeObserver === "function" ? new ResizeObserver((entries) => {
+  const boxes = new Set(entries.map((e) => e.target));
+  requestAnimationFrame(() => {
+    for (const b of boxes) if (b.isConnected) layoutMediaBox(b);
+    stationEl.querySelectorAll('[data-jm="single"]').forEach((b) => { if (b.isConnected) layoutMediaBox(b); });
+    hugHbar();
+  });
+}) : null;
+
+function placeVbar() {
+  const vbar = stationEl.querySelector(".v-band .pnl.vbar");
+  const base = stationEl.querySelector(".v-band .pnl:not(.vbar)");
+  if (!vbar || !base || mobileQ.matches) return;
+  vbar.style.setProperty("--join", `${Math.max(0, base.offsetTop - vbar.offsetTop)}px`);
+  if (baseRO && !base.dataset.watched) {
+    base.dataset.watched = "1";
+    baseRO.observe(base);
+  }
+}
+
+const baseRO = typeof ResizeObserver === "function" ? new ResizeObserver(() => requestAnimationFrame(placeVbar)) : null;
+
+function layoutMedia() {
+  if (nav.mode !== "station" || !nav.station) return;
+  if (mediaRO) {
+    mediaRO.disconnect();
+    stationEl.querySelectorAll("[data-jm]").forEach((b) => mediaRO.observe(b));
+    const hb = stationEl.querySelector(".v-showcase .pnl.hbar");
+    if (hb) mediaRO.observe(hb);
+  }
+  stationEl.querySelectorAll("[data-jm]").forEach((box) => { if (box.dataset.jm !== "single") layoutMediaBox(box); });
+  stationEl.querySelectorAll('[data-jm="single"]').forEach(layoutMediaBox);
+  placeVbar();
+  hugHbar();
+}
+
+function hugHbar() {
+  const hb = stationEl.querySelector(".v-showcase .pnl.hbar");
+  const box = hb && hb.querySelector(".strip");
+  const side = stationEl.querySelector(".v-showcase .pnl.side");
+  if (!hb || !box || !side || mobileQ.matches) return;
+  const els = [...box.children].filter((e) => e.classList.contains("filled"));
+  if (!els.length) return;
+  hb.style.top = "";
+  side.style.bottom = "";
+  const cs = getComputedStyle(hb);
+  const scs = getComputedStyle(side);
+  const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+  const padY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+  const gap = parseFloat(getComputedStyle(box).columnGap) || 0;
+  const f = frameOf(els[0]);
+  const ars = els.map((e) => parseFloat(e.dataset.ar) || 16 / 9);
+  const sum = ars.reduce((a, v) => a + v, 0);
+  const W = hb.clientWidth - padX - 2;
+  const H = stationEl.clientHeight;
+  const bottomY = H - (parseFloat(cs.bottom) || 0);
+  const inner = side.querySelector(".side-scroll");
+  const textBottom = side.offsetTop + (inner ? inner.offsetTop + inner.offsetHeight : 0) + (parseFloat(scs.paddingBottom) || 0);
+  const maxIH = bottomY - textBottom - 4 - padY - f.y;
+  const ih = Math.max(24, Math.min(maxIH, (W - els.length * f.x - (els.length - 1) * gap) / sum));
+  els.forEach((e, i) => sizeSlot(e, ars[i], ih, f));
+  const top = Math.round(bottomY - (ih + f.y + padY + 2));
+  hb.style.top = top + "px";
+  side.style.bottom = `${H - top - 1.5}px`;
+}
+
+function lightboxOpen() {
+  return !!lb.st;
+}
+
+function openLightbox(st, i, fromEl) {
+  if (!lb.el) buildLightbox();
+  clearTimeout(lb.closeT);
+  lb.st = st;
+  lb.from = fromEl;
+  for (const k of ["--glow", "--text"]) lb.el.style.setProperty(k, stationEl.style.getPropertyValue(k));
+  lb.el.hidden = false;
+  document.body.classList.add("lb-open");
+  showMedia(i, true);
+  void lb.el.offsetWidth;
+  lb.el.classList.add("open");
+  $(".lb-close", lb.el).focus({ preventScroll: true });
+}
+
+function stopLightboxMedia() {
+  const v = lb.el && $("video", lb.el);
+  if (v) { v.pause(); v.removeAttribute("src"); v.load(); }
+}
+
+function showMedia(i, first = false) {
+  const list = lb.st.media, n = list.length;
+  lb.i = ((i % n) + n) % n;
+  const m = list[lb.i];
+  const box = $(".lb-media", lb.el);
+  stopLightboxMedia();
+  const look = mediaLook(m);
+  box.classList.toggle("pixel", look.pixel && m.type !== "video");
+  box.innerHTML = m.type === "video"
+    ? `<video src="${esc(m.src)}" poster="${esc(m.poster)}" controls autoplay playsinline preload="auto" aria-label="${esc(m.alt || "")}"></video>`
+    : `<img src="${esc(m.src)}" alt="${esc(m.alt || "")}">`;
+  for (const b of [".lb-prev", ".lb-next"]) $(b, lb.el).hidden = n < 2;
+  sizeMedia();
+  if (!first) {
+    const f = $(".lb-frame", lb.el);
+    f.classList.remove("swap");
+    void f.offsetWidth;
+    f.classList.add("swap");
+  }
+}
+
+function sizeMedia() {
+  const m = lb.st.media[lb.i];
+  const box = $(".lb-media", lb.el);
+  const w = m.w || 1280, h = m.h || 720;
+  const maxW = innerWidth * (mobileQ.matches ? 0.94 : 0.8), maxH = innerHeight * (mobileQ.matches ? 0.7 : 0.84);
+  let k = Math.min(maxW / w, maxH / h);
+  const look = mediaLook(m);
+  if (m.type !== "video") k = look.pixel && k >= 2 && Math.max(w, h) <= 420 ? Math.floor(k) : Math.min(k, 3);
+  box.style.width = Math.round(w * k) + "px";
+  box.style.height = Math.round(h * k) + "px";
+}
+
+function closeLightbox() {
+  if (!lb.st) return;
+  stopLightboxMedia();
+  lb.el.classList.remove("open");
+  document.body.classList.remove("lb-open");
+  const from = lb.from;
+  lb.st = null;
+  lb.closeT = setTimeout(() => { lb.el.hidden = true; $(".lb-media", lb.el).innerHTML = ""; }, 260);
+  if (from && from.isConnected) from.focus({ preventScroll: true });
+}
+
+stationEl.addEventListener("click", (ev) => {
+  const slot = ev.target.closest(".slot.filled");
+  if (!slot || nav.busy) return;
+  const st = CONFIG.stations[nav.station];
+  if (!st || !Array.isArray(st.media)) return;
+  press(slot, ev);
+  openLightbox(st, +slot.dataset.mi, slot);
+});
+
+addEventListener("keydown", (e) => {
+  if (!lightboxOpen()) return;
+  if (e.key === "Escape") closeLightbox();
+  else if (e.key === "ArrowLeft") showMedia(lb.i - 1);
+  else if (e.key === "ArrowRight") showMedia(lb.i + 1);
+  else if (e.key === "Tab") {
+    const f = [...lb.el.querySelectorAll("button:not([hidden]), video")];
+    const k = f.indexOf(document.activeElement);
+    const next = f[(k + (e.shiftKey ? -1 : 1) + f.length) % f.length];
+    if (next) { next.focus(); e.preventDefault(); }
+  } else return;
+  e.stopImmediatePropagation();
+}, { capture: true });
+
 addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (nav.mode === "station") go(null);
@@ -1937,10 +2258,26 @@ function visibility() {
   for (const [id, g] of graphics) g.root.visible = show.has(id);
 }
 
+let uiK = 1;
+
 function uiScale() {
   const U = CONFIG.ui;
-  const k = mobileQ.matches ? 1 : clamp(Math.min(innerWidth / U.refW, innerHeight / U.refH), U.min, U.max);
-  document.documentElement.style.setProperty("--s", k.toFixed(4));
+  const W = innerWidth, H = innerHeight;
+  const m = mobileQ.matches;
+  const k = m ? 1 : Math.max(0.2, Math.min(W / U.refW, H / U.refH));
+  SG.w = m ? W : Math.round(U.refW * k);
+  SG.h = m ? H : Math.round(U.refH * k);
+  SG.x = Math.round((W - SG.w) / 2);
+  SG.y = Math.round((H - SG.h) / 2);
+  const st = document.documentElement.style;
+  st.setProperty("--s", k.toFixed(4));
+  st.setProperty("--sx", SG.x + "px");
+  st.setProperty("--sy", SG.y + "px");
+  st.setProperty("--sw", m ? "100vw" : SG.w + "px");
+  st.setProperty("--sh", m ? "100vh" : SG.h + "px");
+  st.setProperty("--cw", m ? "1vw" : SG.w / 100 + "px");
+  st.setProperty("--ch", m ? "1vh" : SG.h / 100 + "px");
+  uiK = k;
   return k;
 }
 
@@ -1983,7 +2320,7 @@ if (document.fonts) {
   document.fonts.addEventListener("loadingdone", refit);
   Promise.all(CONFIG.site.fonts.map((f) => document.fonts.load(f))).then(refit, refit);
 }
-addEventListener("resize", () => { if (!nav.busy) rulesRefit(); fitTitles(); fitLabels(); });
+addEventListener("resize", () => { if (!nav.busy) rulesRefit(); fitTitles(); fitLabels(); layoutMedia(); });
 const startHash = decodeURIComponent(location.hash.slice(1));
 if (CONFIG.stations[startHash]) go(startHash, { instant: true });
 else if (NODES[startHash]) openNode(startHash);

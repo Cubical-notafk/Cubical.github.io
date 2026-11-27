@@ -299,7 +299,7 @@ export function drawScreen(ctx, w, h, progress, t) {
   ctx.font = "bold 18px 'Courier New', monospace";
   ctx.fillText("C:\\SAM>PRINT RESUME.OBJ", 14, 32);
   ctx.font = "16px 'Courier New', monospace";
-  const lines = progress <= 0 ? ["Ready."] : progress < 1 ? ["Spooling page 1 of 1", "LPT1: online"] : ["Page 1 of 1 printed.", "Done."];
+  const lines = progress <= 0 ? ["Ready.", "C:\\SAM>"] : progress < 1 ? ["Spooling page 1 of 1", "LPT1: online"] : ["Page 1 of 1 printed.", "Done.", "C:\\SAM>"];
   lines.forEach((l, i) => ctx.fillText(l, 14, 64 + i * 22));
   ctx.strokeStyle = "#FF3333";
   ctx.lineWidth = 2;
@@ -308,5 +308,9 @@ export function drawScreen(ctx, w, h, progress, t) {
   const filled = Math.round(Math.min(1, Math.max(0, progress)) * cells);
   for (let i = 0; i < filled; i++) ctx.fillRect(18 + i * ((w - 36) / cells), h - 62, (w - 36) / cells - 3, 14);
   ctx.fillText(`${Math.round(Math.min(1, Math.max(0, progress)) * 100)}%`, 14, h - 18);
-  if (Math.floor(t * 2) % 2) ctx.fillRect(14 + ctx.measureText("C:\\SAM>").width, h - 36 - 14, 10, 16);
+  if (Math.floor(t * 2) % 2) {
+    ctx.font = "16px 'Courier New', monospace";
+    const last = lines[lines.length - 1];
+    ctx.fillRect(14 + ctx.measureText(last).width + 2, 64 + (lines.length - 1) * 22 - 13, 10, 16);
+  }
 }
