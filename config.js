@@ -117,7 +117,7 @@ export const CONFIG = {
         { src: "media/desktop-driller/01.png", alt: "Main play view: the drill tower over a pixel-art desert, with the first depth layer, Top Soil, below.", w: 638, h: 416, pixel: true },
         { src: "media/desktop-driller/03.png", alt: "Full window: drill tower, energy bar, upgrade stats and the drill shaft view side by side.", w: 632, h: 867, pixel: true },
         { src: "media/desktop-driller/04.png", alt: "3D model of the drill tower headframe, chute and drill built in Blender.", w: 760, h: 892 },
-        { type: "video", src: "media/desktop-driller/02.mp4", poster: "media/desktop-driller/02-poster.jpg", alt: "Gameplay video: the game running as a widget in the corner of a desktop while the drill descends.", w: 1280, h: 720, duration: 61 },
+        { type: "video", src: "media/desktop-driller/02.mp4", poster: "media/desktop-driller/02-poster.jpg", alt: "Gameplay video: the game running as a widget in the corner of a desktop while the drill descends.", w: 1920, h: 1080, duration: 61 },
       ],
     },
     "gauntlet": {
@@ -132,7 +132,7 @@ export const CONFIG = {
       icon: "media/gauntlet/icon.png",
       mediaLayout: { pattern: "1,2", maxh: 250 },
       media: [
-        { type: "video", src: "media/gauntlet/01.mp4", poster: "media/gauntlet/01-poster.jpg", alt: "Gameplay video: webcam calibration, then casting elemental spells by tracing glyphs.", w: 1280, h: 720, duration: 32 },
+        { type: "video", src: "media/gauntlet/01.mp4", poster: "media/gauntlet/01-poster.jpg", alt: "Gameplay video: webcam calibration, then casting elemental spells by tracing glyphs.", w: 1920, h: 1080, duration: 32 },
         { src: "media/gauntlet/03.png", alt: "Pixel-art hand sprite charging a fire spell.", w: 128, h: 128 },
         { src: "media/gauntlet/04.png", alt: "Pixel-art hand sprite charging a water spell.", w: 128, h: 128 },
         { src: "media/gauntlet/05.png", alt: "Pixel-art hand sprite charging an air spell.", w: 128, h: 128 },
@@ -166,7 +166,7 @@ export const CONFIG = {
       mediaLayout: { pattern: "2", maxh: 240 },
       media: [
         { src: "media/satisfaction/01.png", alt: "Cover image: a translucent blue isometric machine.", w: 450, h: 440 },
-        { type: "video", src: "media/satisfaction/02.mp4", poster: "media/satisfaction/02-poster.jpg", alt: "Gameplay video: building and running an automation line in the isometric room.", w: 1280, h: 720, duration: 64 },
+        { type: "video", src: "media/satisfaction/02.mp4", poster: "media/satisfaction/02-poster.jpg", alt: "Gameplay video: building and running an automation line in the isometric room.", w: 1920, h: 1080, duration: 64 },
         { src: "media/satisfaction/03.jpg", alt: "Isometric factory room with machines on the blue floor.", w: 1920, h: 1200 },
         { src: "media/satisfaction/04.png", alt: "In-game poster: how long each paint color takes to fade.", w: 256, h: 400 },
         { src: "media/satisfaction/05.png", alt: "In-game poster: timing for large, medium and small pieces.", w: 256, h: 400 },
@@ -185,7 +185,7 @@ export const CONFIG = {
       mediaLayout: { pattern: "1", maxh: 230 },
       media: [
         { src: "media/super-random/01.png", alt: "Super Random logo: a glowing yellow lightning-bolt mark.", w: 256, h: 256 },
-        { type: "video", src: "media/super-random/02.mp4", poster: "media/super-random/02-poster.jpg", alt: "Full mod video: the character pool, stock rotation and online matches.", w: 1280, h: 720, duration: 326 },
+        { type: "video", src: "media/super-random/02.mp4", poster: "media/super-random/02-poster.jpg", alt: "Full mod video: the character pool, stock rotation and online matches.", w: 1920, h: 1080, duration: 326 },
         { src: "media/super-random/03.jpg", alt: "Lobby screen with the Super Random mode and its character pool.", w: 1920, h: 587 },
         { src: "media/super-random/04.jpg", alt: "Character Selected screen mapping each stock to a different character.", w: 1920, h: 1200 },
       ],
@@ -199,8 +199,8 @@ export const CONFIG = {
       mediaLayout: { pattern: "2", maxh: 260 },
       media: [
         { src: "media/rgb-zombie/01.jpg", alt: "Editor view of the city level: a construction site among low-poly skyscrapers.", w: 1453, h: 890 },
-        { type: "video", src: "media/rgb-zombie/02.mp4", poster: "media/rgb-zombie/02-poster.jpg", alt: "Gameplay video: first-person movement and shooting through the city.", w: 1280, h: 720, duration: 78 },
-        { type: "video", src: "media/rgb-zombie/06.mp4", poster: "media/rgb-zombie/06-poster.jpg", alt: "Synesthetic, Bullet by Bullet: a blue wireframe sequence with the Ocular Sensors HUD.", w: 1280, h: 720, duration: 24 },
+        { type: "video", src: "media/rgb-zombie/02.mp4", poster: "media/rgb-zombie/02-poster.jpg", alt: "Gameplay video: first-person movement and shooting through the city.", w: 1920, h: 1080, duration: 78 },
+        { type: "video", src: "media/rgb-zombie/06.mp4", poster: "media/rgb-zombie/06-poster.jpg", alt: "Synesthetic, Bullet by Bullet: a blue wireframe sequence with the Ocular Sensors HUD.", w: 1920, h: 1080, duration: 24 },
         { src: "media/rgb-zombie/03.jpg", alt: "Debug view of enemies and their hit directions, drawn as arrows.", w: 1920, h: 1049 },
         { src: "media/rgb-zombie/04.png", alt: "Color-coded test arena with RGB lighting and a crate.", w: 1794, h: 997 },
         { src: "media/rgb-zombie/05.png", alt: "Close-up debug view of a dismemberment hit.", w: 851, h: 803 },
